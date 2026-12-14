@@ -1,0 +1,22 @@
+{
+  "name": "forge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev --ui=tui --filter=!@forge/api-client",
+    "dev:stream": "turbo dev --ui=stream --filter=!@forge/api-client",
+    "build": "turbo build",
+    "check": "turbo check",
+    "db:generate": "pnpm --filter @forge/api db:generate",
+    "db:migrate": "pnpm --filter @forge/api db:migrate"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "~5.9.3"
+  },
+  "packageManager": "pnpm@10.10.0",
+  "engines": {
+    "node": ">=22"
+  }
+}

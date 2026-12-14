@@ -1,0 +1,16 @@
+{
+  "name": "@forge/api-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forge/api": "workspace:*",
+    "hono": "^4.12.0"
+  },
+  "devDependencies": {},
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

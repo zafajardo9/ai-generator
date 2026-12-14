@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-10T08:53:53.902420+00:00",
+  "nodes": {
+    "apps_site_app_layout_metadata": {
+      "code_fingerprint": "ea03ddc32229b16384f34fdc6cbaefc2d2b55a0a28414a6de03d1ca926cd01a6",
+      "label": "metadata",
+      "last": "2026-12-10T08:53:53.479364+00:00",
+      "provenance": [
+        {
+          "date": "2026-12-10T08:53:53.479364+00:00",
+          "outcome": "useful",
+          "q": "Home metadata chatbot marketing homepage REQ-3 static sign-in"
+        },
+        {
+          "date": "2026-12-10T08:42:30.783274+00:00",
+          "outcome": "useful",
+          "q": "Home marketing homepage typography styles metadata and approved chatbot example conversation"
+        },
+        {
+          "date": "2026-12-10T08:32:32.709029+00:00",
+          "outcome": "useful",
+          "q": "Next.js public homepage Home metadata NEXT_PUBLIC_WEB_ORIGIN auth sign-in dashboard chatbot"
+        }
+      ],
+      "score": 2.99947467,
+      "source_file": "apps/site/app/layout.tsx",
+      "status": "preferred",
+      "uses": 3
+    },
+    "apps_site_app_page_home": {
+      "code_fingerprint": "194159f983763631bc6eba06914b832cf0689ec38cf8e8eca29203b5981660ab",
+      "label": "Home()",
+      "last": "2026-12-10T08:53:53.479364+00:00",
+      "provenance": [
+        {
+          "date": "2026-12-10T08:53:53.479364+00:00",
+          "outcome": "useful",
+          "q": "Home metadata chatbot marketing homepage REQ-3 static sign-in"
+        },
+        {
+          "date": "2026-12-10T08:42:30.783274+00:00",
+          "outcome": "useful",
+          "q": "Home marketing homepage typography styles metadata and approved chatbot example conversation"
+        },
+        {
+          "date": "2026-12-10T08:32:32.709029+00:00",
+          "outcome": "useful",
+          "q": "Next.js public homepage Home metadata NEXT_PUBLIC_WEB_ORIGIN auth sign-in dashboard chatbot"
+        }
+      ],
+      "score": 2.99947467,
+      "source_file": "apps/site/app/page.tsx",
+      "status": "preferred",
+      "uses": 3
+    },
+    "apps_web_src_main_signin": {
+      "code_fingerprint": "f7fd10801283ec58ec7c0211893bdc493f82a28adb9e25bb7c733c6535700d96",
+      "label": "SignIn()",
+      "last": "2026-12-10T08:53:53.479364+00:00",
+      "provenance": [
+        {
+          "date": "2026-12-10T08:53:53.479364+00:00",
+          "outcome": "useful",
+          "q": "Home metadata chatbot marketing homepage REQ-3 static sign-in"
+        },
+        {
+          "date": "2026-12-10T08:32:32.709029+00:00",
+          "outcome": "useful",
+          "q": "Next.js public homepage Home metadata NEXT_PUBLIC_WEB_ORIGIN auth sign-in dashboard chatbot"
+        }
+      ],
+      "score": 1.999657332,
+      "source_file": "apps/web/src/main.tsx",
+      "status": "preferred",
+      "uses": 2
+    }
+  },
+  "version": 1
+}
