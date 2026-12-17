@@ -25,8 +25,10 @@ export interface CreateConnectionInput {
   textModel?: string
 }
 
-export async function createConnection(input: CreateConnectionInput): Promise<Connection> {
-  const response = await api.api.connections.$post({ json: input })
+export async function saveConnection(input: CreateConnectionInput, id?: string): Promise<Connection> {
+  const response = id
+    ? await api.api.connections[':id'].$put({ param: { id }, json: input })
+    : await api.api.connections.$post({ json: input })
   if (!response.ok) throw new Error('Could not save the connection.')
   return (await response.json()) as unknown as Connection
 }

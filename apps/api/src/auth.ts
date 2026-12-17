@@ -10,4 +10,10 @@ export const auth = betterAuth({
   trustedOrigins: env.WEB_ORIGIN ? [new URL(env.WEB_ORIGIN).origin] : [],
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   emailAndPassword: { enabled: true },
+  user: {
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: true,
+    },
+  },
 })

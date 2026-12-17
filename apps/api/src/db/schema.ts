@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { boolean, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -60,6 +60,9 @@ export const generation = pgTable('generation', {
   type: text('type').notNull(),
   connector: text('connector').notNull(),
   prompt: text('prompt').notNull(),
+  attempts: integer('attempts').default(0).notNull(),
+  claimId: uuid('claim_id'),
+  nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }),
   status: text('status').default('queued').notNull(),
   error: text('error'),
   resultUrl: text('result_url'),

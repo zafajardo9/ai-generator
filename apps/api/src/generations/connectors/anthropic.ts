@@ -15,11 +15,12 @@ export function createAnthropicConnector(options: AnthropicOptions): GenerationC
     id: options.id,
     label: options.label,
     supports: ['text'],
-    async generate({ type, prompt }): Promise<GenerationOutput> {
+    async generate({ type, prompt, signal }): Promise<GenerationOutput> {
       if (type !== 'text') throw new Error('The Anthropic connector only supports text.')
 
       const response = await fetch(`${baseUrl}/v1/messages`, {
         method: 'POST',
+        signal,
         headers: {
           'content-type': 'application/json',
           'x-api-key': options.apiKey,
@@ -33,8 +34,8 @@ export function createAnthropicConnector(options: AnthropicOptions): GenerationC
       })
 
       if (!response.ok) {
-        const detail = await response.text().catch(() => '')
-        throw new Error(`Text generation failed (${response.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`)
+        await response.body?.cancel()
+        throw new Error(`Text generation failed (${response.status})`)
       }
 
       const data = await response.json() as { content?: Array<{ type?: string; text?: string }> }

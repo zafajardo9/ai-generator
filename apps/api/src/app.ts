@@ -13,7 +13,7 @@ if (webOrigin) {
   app.use('/api/*', cors({
     origin: new URL(webOrigin).origin,
     allowHeaders: ['Content-Type'],
-    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
   }))
 }

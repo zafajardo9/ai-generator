@@ -4,7 +4,7 @@ export const generationType = z.enum(['image', 'video', 'text'])
 
 export const createGenerationInput = z.object({
   type: generationType,
-  connector: z.union([z.literal('mock'), z.uuid()]),
+  connector: z.union([z.literal('mock'), z.literal('replicate'), z.uuid()]),
   prompt: z.string().trim().min(1).max(4000),
   projectId: z.uuid().optional(),
 })

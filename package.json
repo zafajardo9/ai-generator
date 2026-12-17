@@ -6,17 +6,26 @@
     "dev": "turbo dev --ui=tui --filter=!@forge/api-client",
     "dev:stream": "turbo dev --ui=stream --filter=!@forge/api-client",
     "build": "turbo build",
-    "check": "turbo check",
+    "check": "turbo check && tsc -p deploy",
+    "test:deploy": "playwright test --config deploy/playwright.config.ts",
+    "test:e2e": "playwright test",
     "db:generate": "pnpm --filter @forge/api db:generate",
     "db:migrate": "pnpm --filter @forge/api db:migrate"
   },
-  "dependencies": {},
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.7",
+    "railway": "3.22.1",
+    "tslib": "^2.9.1",
     "turbo": "^2.5.0",
     "typescript": "~5.9.3"
   },
   "packageManager": "pnpm@10.10.0",
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "serve": "^14.2.8"
   }
 }

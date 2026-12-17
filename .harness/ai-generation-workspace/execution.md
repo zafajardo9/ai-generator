@@ -1,5 +1,37 @@
 # Execution record: AI generation workspace
 
+## Forge verification, 2026-12-15
+
+The [revised workflow and design binding](approvals.md#forge-design-binding-2026-12-15) supersede the original fingerprints below. Local PostgreSQL 17 migrations, failure and retry, concurrent claims, limits, and Chromium Studio tests passed. Live Replicate, R2 and Railway verification remain open.
+
+### Implementation audit, 2026-12-15
+
+The following checks used an isolated local PostgreSQL 17 database named `forge_test`. [Local test setup](../../README.md#local-tests) describes the environment. The production rehearsal uses [Railway service commands](../../.railway/railway.ts) locally. Its evidence does not establish a live deployment.
+
+| Forge task | Implementation and evidence |
+| --- | --- |
+| #1 | Applied migrations through 0003. PostgreSQL reported both generation foreign keys and the owner and status indexes. |
+| #2, #9 | [Studio tests](../../e2e/studio.spec.ts) sign in, fail a mock connector through all three attempts, verify a readable error and a queued retry response for the same ID, then decode the image. |
+| #3 | [Production rehearsal](../../deploy/railway.spec.ts) creates an account through the built site and app. The separate worker logged claim and success for all three jobs below. Chromium decoded both SVG previews and rendered the text after reload. |
+| #4 | [Credential tests](../../apps/api/test/connections.test.ts) check encryption, key rotation, ownership and provider request construction with simulated network responses. Studio tests cover edits, removal and refusing endpoint changes without a fresh key. |
+| #5 | A second browser account saw only its own row, received 404 on the first account's generation and retry routes, and could not use or modify its provider connection. |
+| #7 | [Studio tests](../../e2e/studio.spec.ts) check keyboard focus, control size, overflow, live status, contrast and reduced motion at 360, 768 and 1280 CSS pixels. |
+| #11–13 | [PostgreSQL tests](../../apps/api/test/queue.test.ts) cover simultaneous claims, zero calls for stale dispatch, a single call for duplicate dispatch, retry delay, exhaustion, a manual reset, ten concurrent submissions, HTTP 400/429 and a simulated failure webhook with only event, level, job ID and attempt. |
+| #14 | The database test removes an expired terminal row while keeping active and recent rows. The Railway definition schedules cleanup at 03:00 UTC. The [R2 rule](../../deploy/r2-lifecycle.json) targets the generations prefix. Neither schedule nor rule has been applied to a live environment. |
+| #15 | The [retired proposal](../chatbot-marketing-homepage/context.md) points to Forge. The current spec, workflow and design hashes match the [approval record](approvals.md). |
+
+#### Production rehearsal job evidence
+
+| Local job ID | Mock output | Final database status |
+| --- | --- | --- |
+| `3f49e860-b967-4d0f-b2ae-e17d8a9543c9` | Image, SVG | succeeded |
+| `56186cc6-6865-4c93-b3bb-9b46c68489d0` | Video preview, SVG | succeeded |
+| `f3b6b18a-036b-491d-80be-fd09bde6d692` | Post copy, plain text | succeeded |
+
+#6, #8 and #10 remain open. The WebM playback fixture and signed upload tests simulate external services. Live Replicate generation, R2 upload and public retrieval, and a Railway deployment still require service access.
+
+## Original handoff
+
 Revision: 2026-12-14. Stage: execute (implementation handoff; QA is a separate invocation).
 
 - Spec: [context-spec.md](context-spec.md), SHA-256 `2e23a898dd9d719bf879b08b809296132be6871fc4f9de39b4e16310bb5c5bf9` — approved.
@@ -46,3 +78,13 @@ Also: `apps/api/package.json` exports `./worker`; `apps/api/src/app.ts` mounts `
 ## QA handoff
 
 Start PostgreSQL (for example `docker compose -f deploy/compose.yaml up -d --wait`), copy `apps/api/.env.example` to `.env`, set `BETTER_AUTH_SECRET`, run `pnpm db:migrate`, then `pnpm dev` plus `pnpm --filter @forge/worker start`. Run V3–V7, then deploy to Railway for V8.
+
+## Settings hub and shadcn adoption, 2026-12-16
+
+Task #16. Spec/workflow: none yet (design: [DESIGN.md](../../DESIGN.md)).
+
+- Added `/settings` with Account (name via `auth.updateUser`, email via `auth.changeEmail` verified with `auth.getSession`), Security (password change with optional other-session revocation, active session list/revoke, sign out), and AI providers (existing Connections panel reused). `/connections` now opens the same Settings view on the AI providers tab. Nav is Studio, Projects, Settings.
+- [API auth](../../apps/api/src/auth.ts) enables better-auth `user.changeEmail.updateEmailWithoutVerification`, so email changes apply directly while no mail provider is configured.
+- Adopted shadcn/ui 4.24.1 (`base-nova`, Base UI) in both frontends. `apps/web` uses Tailwind v4 tokens in `apps/web/src/styles.css` and shadcn components in `apps/web/src/components/ui`. `apps/site` uses the same registry, Tailwind v4 through `@tailwindcss/turbopack` in `apps/site/next.config.mjs`, and tokens in `apps/site/app/styles.css`; the homepage keeps the dark navy design, copy and link role from DESIGN.md. Forms use a shadcn-styled native select so Playwright `selectOption` keeps working.
+- Checks: `pnpm check` passed 5/5; `pnpm build` passed 4/4 (api, web, site, worker). Browser and e2e checks were not run because no local PostgreSQL `forge_test` database is reachable. Existing e2e labels and classes (`.live`, `.live-notice`, `.generation`, `.connection`, `.connection-head`, `.status-*`) were preserved.
+- Open questions: Forge-issued personal access tokens are not added (sessions only today). DESIGN.md stack and assessment tables predate Tailwind and shadcn and should be refreshed through `/harness-design`.

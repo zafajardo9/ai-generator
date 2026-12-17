@@ -9,8 +9,8 @@ export async function runWorkerLoop(signal?: AbortSignal): Promise<void> {
     try {
       const processed = await runWorkerOnce()
       if (processed === 0) await delay(env.WORKER_POLL_MS)
-    } catch (error) {
-      console.error('generation worker iteration failed:', error)
+    } catch {
+      console.error(JSON.stringify({ event: 'worker.iteration_failed' }))
       await delay(env.WORKER_POLL_MS)
     }
   }

@@ -1,5 +1,117 @@
-body { margin: 0; background: #10192c; color: #f3f6fc; font: 18px/1.6 system-ui, sans-serif; }
-main { width: min(100% - 3rem, 60rem); margin: auto; padding: clamp(4rem, 12vh, 9rem) 0; }
-.brand { color: #afc1ff; font-size: 1rem; font-weight: 700; }
-h1 { max-width: 14ch; font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -.06em; margin: 3rem 0 1.5rem; }
-a { display: inline-block; margin-top: .75rem; background: #c7d4ff; color: #10192c; padding: .75rem 1.15rem; border-radius: .5rem; font-weight: 700; }
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #10192c;
+  --foreground: #f3f6fc;
+  --card: #14213a;
+  --card-foreground: #f3f6fc;
+  --popover: #14213a;
+  --popover-foreground: #f3f6fc;
+  --primary: #c7d4ff;
+  --primary-foreground: #10192c;
+  --secondary: #1b2a47;
+  --secondary-foreground: #f3f6fc;
+  --muted: #17243d;
+  --muted-foreground: #c3cfe6;
+  --accent: #1b2a47;
+  --accent-foreground: #f3f6fc;
+  --destructive: #ff9aa6;
+  --border: #2a3a5a;
+  --input: #3a4c6e;
+  --ring: #c7d4ff;
+  --chart-1: #c7d4ff;
+  --chart-2: #afc1ff;
+  --chart-3: #f3f6fc;
+  --chart-4: #8fa7dd;
+  --chart-5: #ff9aa6;
+  --sidebar: #14213a;
+  --sidebar-foreground: #f3f6fc;
+  --sidebar-primary: #c7d4ff;
+  --sidebar-primary-foreground: #10192c;
+  --sidebar-accent: #1b2a47;
+  --sidebar-accent-foreground: #f3f6fc;
+  --sidebar-border: #2a3a5a;
+  --sidebar-ring: #c7d4ff;
+  --radius: 0.6rem;
+  --brand: #afc1ff;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: background-color, color !important;
+  }
+  button:active:not(:disabled),
+  a:active,
+  [role="button"]:active {
+    transform: none !important;
+    scale: 1 !important;
+    translate: none !important;
+  }
+}

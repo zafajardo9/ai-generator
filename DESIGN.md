@@ -2,27 +2,19 @@
 
 ## Public site design context
 
-This record covers the Next.js public site in `apps/site`. The workspace also contains a separate React/Vite product app in `apps/web`. The approved marketing homepage sets the target for this design.
+Forge helps marketing teams turn prompts into campaign images, short videos and post copy. The public [Next.js homepage](apps/site/app/page.tsx) introduces these outputs and sends visitors to Studio through a single account link. This record supersedes the [retired chatbot proposal](.harness/chatbot-marketing-homepage/context.md).
 
-### Detected stack
+### Forge homepage
 
-| Area | Detected | Evidence |
-| --- | --- | --- |
-| Framework and version | Next.js 16.5.1, React 19.3.1, resolved in the workspace | [Site manifest](apps/site/package.json), [lockfile](pnpm-lock.yaml) |
-| Router | App Router; static export with trailing slashes | [Root layout](apps/site/app/layout.tsx), [homepage](apps/site/app/page.tsx), [Next configuration](apps/site/next.config.mjs) |
-| Language | TypeScript and TSX | [TypeScript configuration](apps/site/tsconfig.json), [homepage](apps/site/app/page.tsx) |
-| Styling and tokens | Global CSS; shared tokens not detected | [Site stylesheet](apps/site/app/styles.css) |
-| Component library | Not detected; native markup in `Home` and `Layout` | [Site manifest](apps/site/package.json), [homepage](apps/site/app/page.tsx), [root layout](apps/site/app/layout.tsx) |
-| Animation | Motion library, authored animation, and reduced-motion branch not detected | [Site manifest](apps/site/package.json), [site stylesheet](apps/site/app/styles.css) |
-| Icons and assets | Icon or asset imports not detected | [Homepage](apps/site/app/page.tsx), [root layout](apps/site/app/layout.tsx) |
-| Fonts | System sans-serif stack | [Site stylesheet](apps/site/app/styles.css) |
-| Data and state | Static copy and build-time web origin; client data, forms, and state not detected | [Homepage](apps/site/app/page.tsx) |
-| Testing and visual checks | Type check and build present; browser tests and visual regression tooling not detected | [Site manifest](apps/site/package.json), [root manifest](package.json) |
-| Accessibility tooling | Dedicated tooling not detected; native landmarks and link semantics present | [Site manifest](apps/site/package.json), [root layout](apps/site/app/layout.tsx), [homepage](apps/site/app/page.tsx) |
+Show the Forge wordmark, “Prompt in. Campaign out.”, one sentence about existing AI connectors, and the **Open Forge** link in that order. Use a single static column on a dark navy canvas, pale text and a light blue action. The [stylesheet](apps/site/app/styles.css) caps the column at 60rem and the heading at 14ch. Keep the first paint complete without animation.
+
+### Acceptance checks
+
+- Match the [metadata](apps/site/app/layout.tsx) title “Forge — AI marketing studio” and describe the same three outputs as the homepage.
+- At 360, 768 and 1280 pixels, keep the heading readable and the action reachable by keyboard with visible focus and a target at least 44 pixels high.
+- Build with NEXT_PUBLIC_WEB_ORIGIN set to the product origin. Verify Open Forge resolves to its /auth/sign-in route.
 
 ### Motion standards
-
-Use these defaults when a surface calls for motion. The homepage can use CSS for the link press and reduced-motion behavior. Keep the conversation visible at first paint.
 
 | Rule | Standard |
 | --- | --- |
@@ -38,88 +30,9 @@ Use these defaults when a surface calls for motion. The homepage can use CSS for
 | Icons | Crossfade with slight blur |
 | Reduced motion | Honor `prefers-reduced-motion`; preserve content and input feedback |
 
-No existing public-site motion deviation was detected. The example conversation has no animated states.
-
-## Public site design assessment
-
-| Area | State | Evidence and gap |
-| --- | --- | --- |
-| Design tokens and theme | Missing | [Stylesheet](apps/site/app/styles.css) contains inline CSS values. Define roles for canvas, panel, text, border, accent, and focus when introducing the example. |
-| Typography | Existing | [Stylesheet](apps/site/app/styles.css) uses system sans-serif and a fluid headline. The example needs legible speaker labels and message text. |
-| Color and contrast | Partial | [Stylesheet](apps/site/app/styles.css) has a navy canvas, light text, and periwinkle accent. Contrast for links, focus, and transcript surfaces needs verification. |
-| Spacing and layout | Partial | [Stylesheet](apps/site/app/styles.css) sets a bounded column and fluid vertical spacing. The example needs a responsive grid and mobile spacing. |
-| Components | Partial | [Homepage](apps/site/app/page.tsx) has a native link and content markup. A labeled transcript is the new presentation pattern. |
-| Component states | Partial | [Stylesheet](apps/site/app/styles.css) sets the link's default style. Add visible hover, focus, and pressed treatment. |
-| Responsive behavior | Partial | [Stylesheet](apps/site/app/styles.css) uses fluid width and type. Browser behavior at 320 px and 1440 px remains to be verified. |
-| Motion | Missing | [Stylesheet](apps/site/app/styles.css) and [site manifest](apps/site/package.json) show no authored motion. The static layout needs only optional link press feedback. |
-| Content and microcopy | Partial | [Homepage](apps/site/app/page.tsx) and [layout](apps/site/app/layout.tsx) describe projects. Update both to the chatbot positioning. |
-| Accessibility | Partial | [Homepage](apps/site/app/page.tsx) and [layout](apps/site/app/layout.tsx) include a main landmark, heading, link, and English document language. Check keyboard focus, reading order, contrast, and reflow. |
-| Design documentation | Missing before this stage | The site had source styles and an approved [homepage spec](.harness/chatbot-marketing-homepage/context-spec.md). This record establishes its design baseline. |
-
-## Public site improvement plan
-
-| Priority | Step | Why and evidence | Verification |
-| --- | --- | --- | --- |
-| 1 | Align the hero, metadata, transcript, and account link | `Home` and `metadata` still communicate project management. | Inspect the first screen and document title for the chatbot promise, example label, and Sign in link. |
-| 2 | Establish site-wide CSS roles for color, spacing, and focus | `apps/site/app/styles.css` has literal values and no authored focus treatment. | Confirm the page and transcript reuse the same roles. Check supported contrast and keyboard focus against each adjacent surface. |
-| 3 | Make responsive and static rendering checks repeatable | The site manifest has a build and type check. Browser checks are not configured. | Check 320 px and 1440 px, keyboard and reduced motion, JavaScript disabled, and the exported HTML. |
-
-## Chatbot marketing homepage
-
-[Approved spec](.harness/chatbot-marketing-homepage/context-spec.md) · [Approval record](.harness/chatbot-marketing-homepage/approvals.md)
-
-Workflow: none yet. Revision 2026-12-10. Requirements [REQ-1] through [REQ-4].
-
-### Users and goal
-
-First-time visitors should understand what the chatbot does and see a representative exchange. Returning visitors should find the existing account entry point. Success is observable when a visitor can identify the product, read who said what in the example, and discover where Sign in leads.
-
-### Directions considered
-
-| Direction | Gain | Loss | Who bears the cost | Fit |
-| --- | --- | --- | --- | --- |
-| Split hero and transcript, stacked on small screens | Both the product promise and the example appear together on desktop | Needs close control of line length and spacing | Implementer and QA | Proposed. Best fit for a product explained by one short exchange. |
-| Single column at every width | Straight reading order and simple reflow | The example sits farther below the headline on desktop | Desktop visitors | Viable with a compact hero. |
-
-### Proposed layout and copy
-
-- Use a centered page shell with the AI Generator wordmark and one **Sign in** link in the header. Preserve the existing origin logic in `apps/site/app/page.tsx`.
-- Start `main` with **A simple AI chatbot.** Follow with “Type a message and get a reply from a connected AI model.” Below, use “Planned connection options include a compatible custom AI API or a supported free-tier provider.”
-- Put **Example conversation** in a second-level heading for a bordered transcript. Use speaker labels **You** and **AI Generator**. Sample prompt: “Can you write a quick thank-you note?” Sample reply: “Thanks for taking the time to help today. I appreciated your advice and the chance to talk.”
-- Draw from the existing navy canvas and periwinkle accent. Use a lighter navy panel, distinct speaker labels, and left-aligned message text. Keep the system font. The transcript itself supplies the visual reference.
-- Use “AI Generator | Simple AI chatbot” for the title and “See how AI Generator turns a message into a reply from a connected AI model.” for the description.
-
-### States, responsiveness, and accessibility
-
-- Below a proposed 56 rem breakpoint, stack the introduction above the transcript in document order. At 320 px use at least 16 px side gutters and allow long words to wrap. At wider widths, give each column enough space for the heading and message text without overflow.
-- Sign in is the page's only tab stop. Give it a target at least 44 by 44 CSS pixels, a distinct hover state, and a visible focus outline with offset. Use 0.97 press scale when motion is allowed and a color or border change for reduced motion.
-- Present the example as ordinary readable content with speaker names in text. Keep both messages visible immediately, including with JavaScript disabled or with the product app unavailable. Loading, empty, error, success, and disabled states do not apply to the static transcript.
-- Use header and main landmarks, one H1, an H2 for the example, and a named native link. Verify at least 4.5:1 contrast for body text and 3:1 for focus indicators against adjacent colors. Preserve all content and reading order at narrow widths.
-
-### Open decisions
-
-| Decision | Impact | Blocks handoff | Proposed answer and consequence |
-| --- | --- | --- | --- |
-| Visual direction | 3/5 | No | Use the split hero with a stacked mobile layout. A single column would move the example lower on desktop. |
-| Provider and setup ownership | 4/5 | No | Keep this copy generic until the integration is specified. Naming a provider or credential owner now would make an unsupported promise. |
-| Brand name | 2/5 | No | Use the current AI Generator name. A rename affects the wordmark, example speaker label, and metadata. |
-
-### Design acceptance checks
-
-| Requirement | Check |
-| --- | --- |
-| [REQ-1] | The first screen names the chatbot and explains message-to-reply behavior. Copy and metadata describe planned provider options without promising free usage. |
-| [REQ-2] | The example heading, two speaker labels, and two messages remain readable with JavaScript disabled, with no interactive composer or request to a provider. |
-| [REQ-3] | Tab reaches Sign in with visible focus. Check the default dev and production destinations and the configured origin. Check document order and overflow at 320 px and 1440 px. |
-| [REQ-4] | Start the site independently on port 3000, run root `pnpm check` and `pnpm build`, and inspect `apps/site/out/index.html` for the copy, example, and account link. |
-
-These acceptance checks are pending implementation.
-
 ## Product app design context
 
-This record also covers the signed-in product app in `apps/web` and its Hono backend in `apps/api`. It is a separate frontend from the Next.js site, and the public-site sections above are unchanged. Those sections document the front door; this section documents the internal marketing workspace where a team member turns a prompt into images, short video, or post copy through a connected AI provider.
-
-The current product direction and the approved [chatbot homepage spec](.harness/chatbot-marketing-homepage/context-spec.md) disagree: the spec describes a simple chatbot, while the current direction is an internal AI content generator. That conflict is recorded as an open decision below rather than resolved here.
+The signed-in Forge Studio runs in apps/web with a Hono API and a separate generation worker.
 
 ### Detected stack
 
@@ -220,9 +133,6 @@ Use the studio split. The left column holds the connector, output-type tabs, pro
 
 | Decision | Impact | Blocks handoff | Proposed answer and consequence |
 | --- | --- | --- | --- |
-| Product scope: the approved "simple chatbot" homepage, or this AI image/video content generator? | 5/5 | Yes | Confirm the real product; the public site spec and copy must return to spec if it is the generator. |
-| Which AI provider(s) do the connectors wrap, and are they long-running for video? | 4/5 | Yes | Name the provider(s); async jobs and a worker are required regardless. |
-| Connector credentials: one platform key or per-member keys? | 4/5 | Yes | Start with platform-level keys in server env; per-member keys need encrypted storage. |
 | Where generated media is stored | 4/5 | No | Use an S3-compatible bucket; do not store large media in PostgreSQL. |
 | Whether generations belong to a project or a global library | 3/5 | No | Scope to the existing project model first. |
 

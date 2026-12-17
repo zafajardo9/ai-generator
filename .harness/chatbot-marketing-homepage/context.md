@@ -1,8 +1,6 @@
 # Chatbot marketing homepage
 
-Goal: Introduce AI Generator as a simple chatbot that will use a compatible custom AI API or supported free-tier provider.
-
-Stage: Workflow approved against the verified spec and design. Execution requires a separate Harness invocation.
+Retired on 2026-12-15 by Forge #15. The [Forge homepage](../../DESIGN.md#forge-homepage) supersedes this work item. Keep its spec, workflow and approvals as historical records only.
 
 - Public entry points are `Home` in `apps/site/app/page.tsx` and `metadata` in `apps/site/app/layout.tsx`.
 - The first milestone covers a marketing homepage, a labeled example conversation, and the existing `SignIn` route.

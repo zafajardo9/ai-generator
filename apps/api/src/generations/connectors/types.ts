@@ -3,6 +3,7 @@ export type GenerationType = 'image' | 'video' | 'text'
 export interface GenerationInput {
   type: GenerationType
   prompt: string
+  signal?: AbortSignal
 }
 
 export interface GenerationOutput {

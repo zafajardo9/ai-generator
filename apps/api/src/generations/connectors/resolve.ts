@@ -3,6 +3,7 @@ import { db } from '../../db'
 import { providerConnection } from '../../db/schema'
 import { decryptSecret } from '../../lib/crypto'
 import { createAnthropicConnector } from './anthropic'
+import { replicateVideoConnector } from './replicate'
 import { mockConnector } from './mock'
 import { createOpenAICompatibleConnector } from './openai-compatible'
 import { providerMeta } from './providers'
@@ -10,6 +11,7 @@ import type { GenerationConnector } from './types'
 
 export async function resolveConnector(ownerId: string, connectionId: string): Promise<GenerationConnector> {
   if (connectionId === 'mock') return mockConnector
+  if (connectionId === 'replicate') return replicateVideoConnector
 
   const [connection] = await db.select().from(providerConnection)
     .where(and(eq(providerConnection.id, connectionId), eq(providerConnection.ownerId, ownerId)))

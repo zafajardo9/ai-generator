@@ -22,12 +22,14 @@ export async function createGeneration(input: {
   prompt: string
 }): Promise<Generation> {
   const response = await api.api.generations.$post({ json: input })
+  if (response.status === 429) throw new Error('Five generations are active. Wait for one to finish.')
   if (!response.ok) throw new Error('Could not start the generation.')
   return (await response.json()) as unknown as Generation
 }
 
 export async function retryGeneration(id: string): Promise<Generation> {
   const response = await api.api.generations[':id'].retry.$post({ param: { id } })
+  if (response.status === 429) throw new Error('Five generations are active. Wait for one to finish.')
   if (!response.ok) throw new Error('Could not retry the generation.')
   return (await response.json()) as unknown as Generation
 }

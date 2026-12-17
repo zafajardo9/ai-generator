@@ -12,8 +12,8 @@ export interface OpenAICompatibleOptions {
 
 async function jsonOrThrow(response: Response, action: string): Promise<Record<string, unknown>> {
   if (!response.ok) {
-    const detail = await response.text().catch(() => '')
-    throw new Error(`${action} failed (${response.status})${detail ? `: ${detail.slice(0, 200)}` : ''}`)
+    await response.body?.cancel()
+    throw new Error(`${action} failed (${response.status})`)
   }
   return response.json() as Promise<Record<string, unknown>>
 }
@@ -25,10 +25,11 @@ export function createOpenAICompatibleConnector(options: OpenAICompatibleOptions
     id: options.id,
     label: options.label,
     supports: options.supportsImage ? ['image', 'text'] : ['text'],
-    async generate({ type, prompt }): Promise<GenerationOutput> {
+    async generate({ type, prompt, signal }): Promise<GenerationOutput> {
       if (type === 'text') {
         const data = await jsonOrThrow(
           await fetch(`${baseUrl}/chat/completions`, {
+            signal,
             method: 'POST',
             headers: {
               'content-type': 'application/json',
@@ -53,6 +54,7 @@ export function createOpenAICompatibleConnector(options: OpenAICompatibleOptions
         }
         const data = await jsonOrThrow(
           await fetch(`${baseUrl}/images/generations`, {
+            signal,
             method: 'POST',
             headers: {
               'content-type': 'application/json',
@@ -80,7 +82,7 @@ export function createOpenAICompatibleConnector(options: OpenAICompatibleOptions
         }
 
         if (typeof item.url === 'string') {
-          const image = await fetch(item.url)
+          const image = await fetch(item.url, { signal })
           if (!image.ok) throw new Error(`Could not download the generated image (${image.status}).`)
           const mimeType = image.headers.get('content-type') ?? 'image/png'
           return {

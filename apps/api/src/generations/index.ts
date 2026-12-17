@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator'
 import { auth } from '../auth'
 import { getConnection, listConnections } from '../connections/controllers/connections'
 import { getProject } from '../projects/controllers/projects'
+import { replicateConfigured, replicateVideoConnector } from './connectors/replicate'
 import { providerMeta } from './connectors/providers'
 import { createGeneration, getGeneration, listGenerations, retryGeneration } from './controllers/generations'
 import { createGenerationInput, generationId } from './schema'
@@ -33,7 +34,8 @@ export const generations = new Hono()
       })
       .filter((item): item is NonNullable<typeof item> => item !== null)
 
-    return c.json([...items, mockConnector])
+    const { id, label, supports } = replicateVideoConnector
+    return c.json([...items, mockConnector, ...(replicateConfigured ? [{ id, label, supports, configured: true }] : [])])
   })
   .get('/', async (c) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers })
@@ -45,7 +47,10 @@ export const generations = new Hono()
     if (!session) return c.json({ error: 'Sign in to continue.' }, 401)
 
     const input = c.req.valid('json')
-    if (input.connector !== 'mock') {
+    if (input.connector === 'replicate') {
+      if (!replicateConfigured) return c.json({ error: 'Replicate is unavailable.' }, 400)
+      if (input.type !== 'video') return c.json({ error: 'Replicate requires video.' }, 409)
+    } else if (input.connector !== 'mock') {
       const connection = await getConnection(session.user.id, input.connector)
       if (!connection) return c.json({ error: 'That connector is not available.' }, 400)
       const meta = providerMeta(connection.provider)
@@ -58,7 +63,9 @@ export const generations = new Hono()
       return c.json({ error: 'Project not found.' }, 404)
     }
 
-    return c.json(await createGeneration(session.user.id, input), 201)
+    const created = await createGeneration(session.user.id, input)
+    if (!created) return c.json({ error: 'Five generations are already active.' }, 429)
+    return c.json(created, 201)
   })
   .get('/:id', zValidator('param', generationId), async (c) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers })
@@ -78,6 +85,7 @@ export const generations = new Hono()
     if (existing.status !== 'failed') return c.json({ error: 'Only failed generations can be retried.' }, 409)
 
     const retried = await retryGeneration(session.user.id, id)
+    if (retried === null) return c.json({ error: 'Five generations are already active.' }, 429)
     if (!retried) return c.json({ error: 'Could not retry this generation.' }, 409)
     return c.json(retried)
   })

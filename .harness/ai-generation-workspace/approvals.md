@@ -14,3 +14,10 @@
 - User approval: "I approve"
 - Date: 2026-12-14
 - Bound design: `DESIGN.md` SHA-256 `9dcf27c3c92206d7f3135ca3227ee6fa0ed730c7f15262340ffbc2dc69674d18`
+
+## Forge design binding, 2026-12-15
+
+- Workflow SHA-256 `55b330d9a5085bf9cd63b141c3da68eba03ce85f45c9fe4c5f85a3154138e0b3`
+- Design SHA-256 `e48af233ddbe4916b5073d1916816495860ff7ccda468763c320a008da000e77`
+- The workspace spec is unchanged. The previous approval above covers the original files.
+- User approval: "Approve the revised workflow and design binding"

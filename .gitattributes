@@ -1,0 +1,4 @@
+# Preserve the exact bytes recorded in the workspace approval history.
+/DESIGN.md text eol=lf
+/.harness/ai-generation-workspace/workflow.md text eol=lf
+/.harness/ai-generation-workspace/context-spec.md text eol=crlf

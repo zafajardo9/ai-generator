@@ -1,9 +1,9 @@
 # Implementation workflow for the AI generation workspace
 
-Draft for approval.
+Design binding revised for Forge on 2026-12-15. See [approval history](approvals.md).
 
 - Spec: [context-spec.md](context-spec.md) at `.harness/ai-generation-workspace/context-spec.md`, SHA-256 `2e23a898dd9d719bf879b08b809296132be6871fc4f9de39b4e16310bb5c5bf9`. This workflow binds only after that spec revision is approved.
-- Design: [AI generation workspace](../../DESIGN.md#ai-generation-workspace) at `DESIGN.md`, SHA-256 `9dcf27c3c92206d7f3135ca3227ee6fa0ed730c7f15262340ffbc2dc69674d18`.
+- Design: [AI generation workspace](../../DESIGN.md#ai-generation-workspace) at `DESIGN.md`, SHA-256 `e48af233ddbe4916b5073d1916816495860ff7ccda468763c320a008da000e77`.
 
 Use the design's studio split: connector, type tabs, prompt, and generate in one column, the active job and result gallery in the other, stacked below 56 rem. Reuse the product app's navy-on-light palette and apply the shared motion standards with a reduced-motion path.
 
@@ -46,4 +46,4 @@ This is additive: one new table, new routes, a new worker, and a new workspace. 
 
 ## Workflow review
 
-Each requirement maps to an implementation step and at least one check. The bound design supplies the layout, states, responsive behavior, accessibility, microcopy, and motion. Provider, credential, storage, and queue choices are configuration decisions with recorded defaults. This workflow remains a draft until the spec revision above is approved.
+Each requirement maps to an implementation step and at least one check. The bound design supplies the layout, states, responsive behavior, accessibility, microcopy, and motion. Provider, credential, storage, and queue choices are configuration decisions with recorded defaults. The approved workspace spec is unchanged.

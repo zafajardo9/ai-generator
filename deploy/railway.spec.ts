@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test'
+
+test('production builds reach the API and standalone worker', async ({ page }) => {
+  const health = await page.request.get('http://127.0.0.1:18787/api/health')
+  expect(await health.json()).toEqual({ status: 'ok' })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Open Forge' }).click()
+  await expect(page).toHaveURL('http://127.0.0.1:4173/auth/sign-in')
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByLabel('Name').fill('Deployment QA')
+  await page.getByLabel('Email').fill(crypto.randomUUID() + '@example.com')
+  await page.getByLabel('Password').fill(crypto.randomUUID())
+  await page.getByRole('button', { name: 'Create account' }).click()
+  for (const type of ['Image', 'Video']) {
+    await page.getByRole('button', { name: type, exact: true }).click()
+    await page.getByRole('combobox').selectOption('mock')
+    await page.getByLabel('Prompt').fill('Deployment ' + type)
+    const queued = page.waitForResponse(r => r.url().endsWith('/api/generations') && r.status() === 201)
+    await page.getByRole('button', { name: 'Generate', exact: true }).click()
+    expect(await (await queued).json()).toMatchObject({ status: 'queued', type: type.toLowerCase() })
+    await expect(page.locator('.live')).toHaveText('Ready: ' + type.toLowerCase(), { timeout: 15000 })
+    await expect(page.getByRole('img', { name: 'Generated ' + type.toLowerCase() + ' for: Deployment ' + type }))
+      .toHaveJSProperty('naturalWidth', 1024)
+  }
+  await page.getByRole('button', { name: 'Post copy' }).click()
+  await page.getByRole('combobox').selectOption('mock')
+  await page.getByLabel('Prompt').fill('Deployment check')
+  await page.getByRole('button', { name: 'Generate', exact: true }).click()
+  await expect(page.locator('.generation-text')).toContainText('Draft for: Deployment check', { timeout: 15000 })
+  await page.reload()
+  await expect(page.locator('.live')).toHaveText('Ready: text')
+})

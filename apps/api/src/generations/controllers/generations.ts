@@ -1,6 +1,6 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '../../db'
-import { generation } from '../../db/schema'
+import { generation, user } from '../../db/schema'
 import type { CreateGenerationInput } from '../schema'
 
 const publicFields = {
@@ -31,29 +31,49 @@ export async function getGeneration(ownerId: string, id: string) {
   return row
 }
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+async function hasCapacity(tx: Transaction, ownerId: string) {
+  // Serialize creates and retries for this account across API replicas.
+  await tx.select({ id: user.id }).from(user).where(eq(user.id, ownerId)).for('no key update')
+  const [active] = await tx.select({ total: count() }).from(generation).where(and(
+    eq(generation.ownerId, ownerId), inArray(generation.status, ['queued', 'running']),
+  ))
+  return active.total < 5
+}
+
 export async function createGeneration(ownerId: string, input: CreateGenerationInput) {
-  const [created] = await db.insert(generation).values({
-    ownerId,
-    type: input.type,
-    connector: input.connector,
-    prompt: input.prompt,
-    projectId: input.projectId ?? null,
-  }).returning(publicFields)
-  return created
+  return db.transaction(async tx => {
+    if (!await hasCapacity(tx, ownerId)) return null
+    const [created] = await tx.insert(generation).values({
+      ownerId,
+      type: input.type,
+      connector: input.connector,
+      prompt: input.prompt,
+      projectId: input.projectId ?? null,
+    }).returning(publicFields)
+    return created
+  })
 }
 
 export async function retryGeneration(ownerId: string, id: string) {
-  const [row] = await db.update(generation).set({
-    status: 'queued',
-    error: null,
-    resultUrl: null,
-    resultText: null,
-    mimeType: null,
-    updatedAt: new Date(),
-  }).where(and(
-    eq(generation.ownerId, ownerId),
-    eq(generation.id, id),
-    eq(generation.status, 'failed'),
-  )).returning(publicFields)
-  return row
+  return db.transaction(async tx => {
+    if (!await hasCapacity(tx, ownerId)) return null
+    const [row] = await tx.update(generation).set({
+      status: 'queued',
+      claimId: null,
+      nextAttemptAt: null,
+      attempts: 0,
+      error: null,
+      resultUrl: null,
+      resultText: null,
+      mimeType: null,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(generation.ownerId, ownerId),
+      eq(generation.id, id),
+      eq(generation.status, 'failed'),
+    )).returning(publicFields)
+    return row
+  })
 }

@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "forge-generations-30-days",
+      "enabled": true,
+      "conditions": { "prefix": "generations/" },
+      "deleteObjectsTransition": {
+        "condition": { "type": "Age", "maxAge": 2592000 }
+      }
+    }
+  ]
+}

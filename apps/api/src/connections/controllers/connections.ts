@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { db } from '../../db'
 import { providerConnection } from '../../db/schema'
 import { encryptSecret } from '../../lib/crypto'
@@ -48,6 +48,29 @@ export async function createConnection(ownerId: string, input: CreateConnectionI
   }).returning(publicFields)
 
   return { ...created, hasKey: Boolean(apiKey) }
+}
+
+export async function updateConnection(ownerId: string, id: string, input: CreateConnectionInput) {
+  const meta = providerMeta(input.provider)
+  if (!meta) throw new Error('Unknown provider.')
+  // A stored key can only be reused with its original endpoint.
+  const sameEndpoint = input.baseUrl
+    ? eq(providerConnection.baseUrl, input.baseUrl)
+    : isNull(providerConnection.baseUrl)
+  const [updated] = await db.update(providerConnection).set({
+    label: input.label || meta.label,
+    apiKey: input.apiKey ? encryptSecret(input.apiKey) : undefined,
+    baseUrl: input.baseUrl ?? null,
+    imageModel: input.imageModel ?? null,
+    textModel: input.textModel ?? null,
+    updatedAt: new Date(),
+  }).where(and(
+    eq(providerConnection.id, id),
+    eq(providerConnection.ownerId, ownerId),
+    eq(providerConnection.provider, input.provider),
+    meta.requiresKey && !input.apiKey ? sameEndpoint : undefined,
+  )).returning(publicFields)
+  return updated && { ...updated, hasKey: meta.requiresKey }
 }
 
 export async function deleteConnection(ownerId: string, id: string) {
