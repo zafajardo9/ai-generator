@@ -4,6 +4,7 @@ import { db } from '../db'
 import { generation } from '../db/schema'
 import { getStorage } from '../storage'
 import { resolveConnector, type GenerationType } from './connectors'
+import { ProviderError } from './connectors/errors'
 
 type GenerationRow = typeof generation.$inferSelect
 const maxAttempts = 3
@@ -72,7 +73,9 @@ export async function processGeneration(row: GenerationRow): Promise<void> {
     }).where(ownsClaim)
     if (success.rowCount) await jobEvent('succeeded', row)
   } catch (error) {
-    const retry = current.attempts < maxAttempts
+    // A bad key or unknown model fails the same way every time: stop at once.
+    const permanent = error instanceof ProviderError && !error.retryable
+    const retry = !permanent && current.attempts < maxAttempts
     const failure = await db.update(generation).set({
       ...release,
       status: retry ? 'queued' : 'failed',

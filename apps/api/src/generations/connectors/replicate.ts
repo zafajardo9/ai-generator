@@ -1,4 +1,5 @@
 import { env } from '../../env'
+import { providerError, ProviderError } from './errors'
 import type { GenerationConnector, GenerationOutput } from './types'
 
 export const replicateConfigured = Boolean(env.REPLICATE_API_TOKEN && env.REPLICATE_VIDEO_VERSION)
@@ -19,10 +20,7 @@ async function replicate(path: string, init?: RequestInit): Promise<Prediction> 
       ...(init?.headers ?? {}),
     },
   })
-  if (!response.ok) {
-    await response.body?.cancel()
-    throw new Error(`Replicate request failed (${response.status})`)
-  }
+  if (!response.ok) throw await providerError(response, 'Replicate request')
   return response.json() as Promise<Prediction>
 }
 
@@ -33,7 +31,7 @@ export const replicateVideoConnector: GenerationConnector = {
   label: 'Replicate video',
   supports: ['video'],
   async generate({ type, prompt, signal }): Promise<GenerationOutput> {
-    if (!replicateConfigured) throw new Error('Replicate video is not configured.')
+    if (!replicateConfigured) throw new ProviderError('Replicate video is not configured.', false)
     if (type !== 'video') throw new Error('The Replicate connector only supports video.')
 
     let prediction = await replicate('predictions', {

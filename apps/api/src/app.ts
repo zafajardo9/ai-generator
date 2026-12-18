@@ -4,6 +4,7 @@ import { auth } from './auth'
 import { connections } from './connections'
 import { env } from './env'
 import { generations } from './generations'
+import { media } from './media'
 import { projects } from './projects'
 
 export const app = new Hono()
@@ -24,5 +25,6 @@ const routes = app
   .route('/api/projects', projects)
   .route('/api/connections', connections)
   .route('/api/generations', generations)
+  .route('/api/media', media)
 
 export type AppType = typeof routes

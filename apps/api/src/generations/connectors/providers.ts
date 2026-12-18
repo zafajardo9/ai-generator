@@ -28,7 +28,7 @@ export const PROVIDERS: ProviderMeta[] = [
     supports: ['text'],
     requiresKey: true,
     defaultBaseUrl: 'https://api.anthropic.com',
-    defaultTextModel: 'claude-3-5-sonnet-latest',
+    defaultTextModel: 'claude-opus-5-5',
   },
   {
     id: 'deepseek',

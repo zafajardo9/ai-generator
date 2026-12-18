@@ -25,6 +25,7 @@ export const env = z.object({
   R2_SECRET_ACCESS_KEY: optionalString,
   R2_BUCKET: optionalString,
   R2_PUBLIC_BASE_URL: optionalUrl,
+  MEDIA_DIR: optionalString,
   WORKER_FAILURE_WEBHOOK: optionalUrl,
   WORKER_POLL_MS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(250).default(2000)),
 }).parse(process.env)

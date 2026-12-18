@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve, sep } from 'node:path'
 import { AwsClient } from 'aws4fetch'
 import { env } from '../env'
 
@@ -16,6 +19,49 @@ function inlineStorage(): MediaStorage {
   }
 }
 
+// The API (apps/api) and worker (apps/worker) run from different folders, so
+// default to <repo>/.media, found by walking up to pnpm-workspace.yaml.
+function workspaceRoot(from = process.cwd()): string {
+  for (let dir = resolve(from); ; dir = dirname(dir)) {
+    if (existsSync(resolve(dir, 'pnpm-workspace.yaml'))) return dir
+    if (dirname(dir) === dir) return resolve(from)
+  }
+}
+
+/** Where local media lives when R2 is not configured. The API and worker must share it. */
+export const localMediaDir = resolve(env.MEDIA_DIR ?? resolve(workspaceRoot(), '.media'))
+
+/** Maps a storage key to a path inside localMediaDir, or undefined if it escapes it. */
+export function localMediaPath(key: string): string | undefined {
+  const path = resolve(localMediaDir, key)
+  return path.startsWith(localMediaDir + sep) ? path : undefined
+}
+
+export async function readLocalMedia(key: string) {
+  const path = localMediaPath(key)
+  if (!path) return undefined
+  try {
+    const [bytes, meta] = await Promise.all([readFile(path), readFile(`${path}.type`, 'utf8')])
+    return { bytes, contentType: meta.trim() || 'application/octet-stream' }
+  } catch {
+    return undefined
+  }
+}
+
+// Local development: write media to disk and serve it from GET /api/media/*.
+function diskStorage(): MediaStorage {
+  return {
+    async put(key, bytes, contentType) {
+      const path = localMediaPath(key)
+      if (!path) throw new Error('Invalid media key.')
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, bytes)
+      await writeFile(`${path}.type`, contentType)
+      return `/api/media/${key}`
+    },
+  }
+}
+
 let cached: MediaStorage | undefined
 
 export function getStorage(): MediaStorage {
@@ -30,7 +76,9 @@ export function getStorage(): MediaStorage {
     if (accountId || accessKeyId || secretAccessKey || bucket || env.R2_PUBLIC_BASE_URL) {
       throw new Error('Incomplete R2 configuration.')
     }
-    cached = inlineStorage()
+    // Separate production services do not share a disk, so keep the inline
+    // fallback there; locally, disk storage handles full-size images and video.
+    cached = process.env.NODE_ENV === 'production' ? inlineStorage() : diskStorage()
     return cached
   }
 

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
 import {
-  createRootRoute, createRoute, createRouter, Link, Navigate, Outlet, RouterProvider, useNavigate,
+  createRootRoute, createRoute, createRouter, Navigate, RouterProvider, useNavigate,
 } from '@tanstack/react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { createProject, listProjects } from './fetchers/projects'
 import { auth } from './lib/auth'
+import { AppShell } from './components/app-shell'
+import Assets from './features/assets/Assets'
+import Competitors from './features/competitors/Competitors'
 import Settings from './features/settings/Settings'
 import Workspace from './features/generation/Workspace'
 import './styles.css'
@@ -138,8 +141,6 @@ function Projects({ userId }: { userId: string }) {
   const queryKey = ['projects', userId]
   const projects = useQuery({ queryKey, queryFn: listProjects })
   const [name, setName] = useState('')
-  const [signOutPending, setSignOutPending] = useState(false)
-  const [signOutError, setSignOutError] = useState(false)
   const create = useMutation({
     mutationFn: createProject,
     onSuccess: async () => {
@@ -148,37 +149,13 @@ function Projects({ userId }: { userId: string }) {
     },
   })
 
-  async function signOut() {
-    setSignOutPending(true)
-    setSignOutError(false)
-    try {
-      const { error } = await auth.signOut()
-      if (error) setSignOutError(true)
-      else queryClient.clear()
-    } catch {
-      setSignOutError(true)
-    } finally {
-      setSignOutPending(false)
-    }
-  }
-
   return (
     <Card className="mx-auto w-full max-w-3xl">
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
-          <Button variant="secondary" type="button" onClick={signOut} disabled={signOutPending}>
-            Sign out
-          </Button>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
         <CardDescription>Group your campaigns and generated assets into projects.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {signOutError && (
-          <Alert variant="destructive">
-            <AlertDescription>Could not sign out. Try again.</AlertDescription>
-          </Alert>
-        )}
         <form
           className="grid max-w-md gap-4"
           onSubmit={(event) => {
@@ -232,49 +209,15 @@ function Projects({ userId }: { userId: string }) {
   )
 }
 
-function Shell() {
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <span className="brand text-lg font-semibold tracking-tight">Forge</span>
-        <nav aria-label="Primary" className="flex flex-wrap items-center gap-1">
-          <Link
-            to="/workspace"
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
-            activeProps={{ 'aria-current': 'page' }}
-          >
-            Studio
-          </Link>
-          <Link
-            to="/dashboard"
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
-            activeProps={{ 'aria-current': 'page' }}
-          >
-            Projects
-          </Link>
-          <Link
-            to="/settings"
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
-            activeProps={{ 'aria-current': 'page' }}
-          >
-            Settings
-          </Link>
-        </nav>
-      </header>
-      <main className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-        <Outlet />
-      </main>
-    </div>
-  )
-}
-
-const root = createRootRoute({ component: Shell })
+const root = createRootRoute({ component: AppShell })
 const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: () => <Navigate to="/workspace" replace /> }),
   createRoute({ getParentRoute: () => root, path: '/auth/sign-in', component: SignIn }),
   createRoute({ getParentRoute: () => root, path: '/workspace', component: Workspace }),
   createRoute({ getParentRoute: () => root, path: '/dashboard', component: Dashboard }),
   createRoute({ getParentRoute: () => root, path: '/settings', component: Settings }),
+  createRoute({ getParentRoute: () => root, path: '/assets', component: Assets }),
+  createRoute({ getParentRoute: () => root, path: '/competitors', component: Competitors }),
   createRoute({
     getParentRoute: () => root,
     path: '/connections',

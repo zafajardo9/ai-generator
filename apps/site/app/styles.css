@@ -1,50 +1,129 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/josefin-sans";
+@import "@fontsource-variable/source-sans-3";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * FilePino design system tokens (DESIGN.md Part I §13.1). The website stays
+ * light. shadcn roles below map onto these tokens; components use the roles or
+ * the `fp-*` colours, never raw hex values.
+ */
 :root {
-  --background: #10192c;
-  --foreground: #f3f6fc;
-  --card: #14213a;
-  --card-foreground: #f3f6fc;
-  --popover: #14213a;
-  --popover-foreground: #f3f6fc;
-  --primary: #c7d4ff;
-  --primary-foreground: #10192c;
-  --secondary: #1b2a47;
-  --secondary-foreground: #f3f6fc;
-  --muted: #17243d;
-  --muted-foreground: #c3cfe6;
-  --accent: #1b2a47;
-  --accent-foreground: #f3f6fc;
-  --destructive: #ff9aa6;
-  --border: #2a3a5a;
-  --input: #3a4c6e;
-  --ring: #c7d4ff;
-  --chart-1: #c7d4ff;
-  --chart-2: #afc1ff;
-  --chart-3: #f3f6fc;
-  --chart-4: #8fa7dd;
-  --chart-5: #ff9aa6;
-  --sidebar: #14213a;
-  --sidebar-foreground: #f3f6fc;
-  --sidebar-primary: #c7d4ff;
-  --sidebar-primary-foreground: #10192c;
-  --sidebar-accent: #1b2a47;
-  --sidebar-accent-foreground: #f3f6fc;
-  --sidebar-border: #2a3a5a;
-  --sidebar-ring: #c7d4ff;
-  --radius: 0.6rem;
-  --brand: #afc1ff;
+  /* Brand */
+  --fp-red: #D22F36;
+  --fp-blue: #1F8FD0;
+  --fp-blue-deep: #0D5A9E;
+  --fp-yellow: #F7C318;
+  --fp-navy: #14275E;
+  --fp-straw: #C9A66B;
+
+  /* Neutrals */
+  --fp-ink: #1C2233;
+  --fp-ink-muted: #5A6274;
+  --fp-ink-subtle: #8A92A3;
+  --fp-line: #D9DEE7;
+  --fp-line-soft: #EBEEF3;
+  --fp-surface: #FFFFFF;
+  --fp-surface-alt: #F4F6F9;
+  --fp-straw-wash: #FAF6EE;
+
+  /* Tints */
+  --fp-red-50: #FDECEC;
+  --fp-blue-50: #E8F3FB;
+  --fp-yellow-50: #FEF7DC;
+  --fp-green-50: #E7F5EC;
+
+  /* Semantic */
+  --fp-success: #1F7A45;
+  --fp-warning-icon: #B58600;
+  --fp-danger: #B3262C;
+  --fp-info: var(--fp-blue-deep);
+
+  /* Type */
+  --fp-font-display: "Josefin Sans Variable", "Josefin Sans", "Century Gothic", "Avenir Next", sans-serif;
+  --fp-font-text: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fp-font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Shape */
+  --fp-radius-sm: 4px;
+  --fp-radius-md: 8px;
+  --fp-radius-pill: 999px;
+  --fp-shadow-1: 0 1px 2px rgba(20, 39, 94, .08);
+  --fp-shadow-2: 0 8px 24px rgba(20, 39, 94, .14);
+
+  /* Layout */
+  --fp-container: 1200px;
+  --fp-container-wide: 1440px;
+  --fp-measure: 68ch;
+
+  /* Motion */
+  --fp-ease: cubic-bezier(.2, .7, .2, 1);
+  --fp-dur-fast: 120ms;
+  --fp-dur-base: 200ms;
+  --fp-dur-slow: 320ms;
+
+  /* shadcn roles */
+  --background: var(--fp-surface);
+  --foreground: var(--fp-ink);
+  --card: var(--fp-surface);
+  --card-foreground: var(--fp-ink);
+  --popover: var(--fp-surface);
+  --popover-foreground: var(--fp-ink);
+  --primary: var(--fp-red);
+  --primary-foreground: var(--fp-surface);
+  --secondary: var(--fp-surface);
+  --secondary-foreground: var(--fp-blue-deep);
+  --muted: var(--fp-surface-alt);
+  --muted-foreground: var(--fp-ink-muted);
+  --accent: var(--fp-blue-50);
+  --accent-foreground: var(--fp-blue-deep);
+  --destructive: var(--fp-danger);
+  --border: var(--fp-line);
+  --input: var(--fp-line);
+  --ring: var(--fp-blue-deep);
+  --chart-1: var(--fp-blue-deep);
+  --chart-2: var(--fp-blue);
+  --chart-3: var(--fp-navy);
+  --chart-4: var(--fp-straw);
+  --chart-5: var(--fp-red);
+  --sidebar: var(--fp-surface-alt);
+  --sidebar-foreground: var(--fp-ink);
+  --sidebar-primary: var(--fp-blue-deep);
+  --sidebar-primary-foreground: var(--fp-surface);
+  --sidebar-accent: var(--fp-blue-50);
+  --sidebar-accent-foreground: var(--fp-blue-deep);
+  --sidebar-border: var(--fp-line);
+  --sidebar-ring: var(--fp-blue-deep);
+  --radius: var(--fp-radius-md);
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-brand: var(--brand);
+  --breakpoint-sm: 480px;
+
+  --font-sans: var(--fp-font-text);
+  --font-heading: var(--fp-font-display);
+  --font-display: var(--fp-font-display);
+  --font-mono: var(--fp-font-mono);
+
+  --color-fp-red: var(--fp-red);
+  --color-fp-blue: var(--fp-blue);
+  --color-fp-blue-deep: var(--fp-blue-deep);
+  --color-fp-yellow: var(--fp-yellow);
+  --color-fp-navy: var(--fp-navy);
+  --color-fp-straw: var(--fp-straw);
+  --color-fp-ink: var(--fp-ink);
+  --color-fp-ink-muted: var(--fp-ink-muted);
+  --color-fp-line: var(--fp-line);
+  --color-fp-line-soft: var(--fp-line-soft);
+  --color-fp-surface: var(--fp-surface);
+  --color-fp-surface-alt: var(--fp-surface-alt);
+  --color-fp-blue-50: var(--fp-blue-50);
+  --color-fp-success: var(--fp-success);
+  --color-fp-danger: var(--fp-danger);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -76,36 +155,129 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* §7.4: 4px for inputs, chips and buttons; 8px for cards; pill for status chips. */
+  --radius-sm: var(--fp-radius-sm);
+  --radius-md: var(--fp-radius-md);
+  --radius-lg: var(--fp-radius-md);
+  --radius-xl: var(--fp-radius-md);
+  --radius-2xl: var(--fp-radius-md);
+  --radius-3xl: var(--fp-radius-md);
+  --radius-4xl: var(--fp-radius-pill);
+
+  --shadow-fp-1: var(--fp-shadow-1);
+  --shadow-fp-2: var(--fp-shadow-2);
+  --ease-fp: var(--fp-ease);
+}
+
+/* §4.3 website type scale. Display faces only at heading sizes. */
+@utility type-display {
+  font-family: var(--fp-font-display);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  font-weight: 300;
+}
+@utility type-h1 {
+  font-family: var(--fp-font-display);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  font-weight: 400;
+}
+@utility type-h2 {
+  font-family: var(--fp-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  font-weight: 400;
+}
+@utility type-h3 {
+  font-family: var(--fp-font-text);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+@utility type-h4 {
+  font-family: var(--fp-font-text);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+@utility type-lead {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+@utility type-body {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+@utility type-small {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+@utility max-w-measure {
+  max-width: var(--fp-measure);
+}
+@utility container-fp {
+  width: min(100% - 2rem, var(--fp-container));
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    width: min(100% - 3rem, var(--fp-container));
+  }
+}
+
+/* §5.1 facet corner: the single most important panel on a page. */
+@utility fp-facet-corner {
+  clip-path: polygon(0 0, calc(100% - 48px) 0, 100% 48px, 100% 100%, 0 100%);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground type-body;
+  }
+  /* §9.2: Deep Blue links, underlined in body text. */
+  .fp-link {
+    color: var(--fp-blue-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
-:where(a, button, input, select, textarea):focus-visible {
+/* §9.3 / §12.2: solid 2px focus; Sun Yellow on dark surfaces. */
+:where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--ring) !important;
   outline-offset: 2px !important;
+}
+.fp-on-dark {
+  --ring: var(--fp-yellow);
+}
+
+/* §12.1: the hero dome's facets settle into place on load (under 800ms total). */
+@keyframes fp-facet-settle {
+  from {
+    opacity: 0;
+    transform: translate(var(--fp-dx, 0), var(--fp-dy, -14px)) rotate(var(--fp-rot, -4deg));
+  }
+}
+.fp-facet {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fp-facet-settle 420ms var(--fp-ease) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition-property: background-color, color !important;
+  }
+  html {
+    scroll-behavior: auto !important;
   }
   button:active:not(:disabled),
   a:active,

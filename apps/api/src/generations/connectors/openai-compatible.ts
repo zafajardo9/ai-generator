@@ -1,3 +1,4 @@
+import { providerError, ProviderError } from './errors'
 import type { GenerationConnector, GenerationOutput } from './types'
 
 export interface OpenAICompatibleOptions {
@@ -11,10 +12,7 @@ export interface OpenAICompatibleOptions {
 }
 
 async function jsonOrThrow(response: Response, action: string): Promise<Record<string, unknown>> {
-  if (!response.ok) {
-    await response.body?.cancel()
-    throw new Error(`${action} failed (${response.status})`)
-  }
+  if (!response.ok) throw await providerError(response, action)
   return response.json() as Promise<Record<string, unknown>>
 }
 
@@ -50,7 +48,7 @@ export function createOpenAICompatibleConnector(options: OpenAICompatibleOptions
 
       if (type === 'image') {
         if (!options.supportsImage || !options.imageModel) {
-          throw new Error('This connector does not generate images.')
+          throw new ProviderError('This connection has no image model. Pick an image-capable provider or set an image model.', false)
         }
         const data = await jsonOrThrow(
           await fetch(`${baseUrl}/images/generations`, {
@@ -95,7 +93,7 @@ export function createOpenAICompatibleConnector(options: OpenAICompatibleOptions
         throw new Error('The image connector returned no image data.')
       }
 
-      throw new Error('This connector does not support video.')
+      throw new ProviderError('This connection does not support video.', false)
     },
   }
 }
